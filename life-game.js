@@ -112,8 +112,12 @@ class LifeGame {
     }
     
     draw() {
-        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        if (this.enableEffects) {
+            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        } else {
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
         
         this.ctx.strokeStyle = 'rgba(0, 255, 136, 0.1)';
         this.ctx.lineWidth = 0.5;
@@ -132,7 +136,7 @@ class LifeGame {
         
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
-                if (this.grid[row][col] || this.cellColors[row][col] > 0) {
+                if (this.grid[row][col] || (this.enableEffects && this.cellColors[row][col] > 0)) {
                     const intensity = this.cellColors[row][col] / 255;
                     const size = this.cellSize - 2;
                     const offset = (this.cellSize - size) / 2;
@@ -158,11 +162,7 @@ class LifeGame {
                             this.ctx.shadowBlur = 0;
                         }
                     } else {
-                        if (this.enableEffects) {
-                            this.ctx.fillStyle = `rgba(0, 255, 136, ${intensity * 0.3})`;
-                        } else {
-                            continue;
-                        }
+                        this.ctx.fillStyle = `rgba(0, 255, 136, ${intensity * 0.3})`;
                         this.ctx.shadowBlur = 0;
                     }
                     
