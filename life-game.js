@@ -10,6 +10,10 @@ class LifeGame {
         this.isRunning = false;
         this.generation = 0;
         this.animationId = null;
+        this.fps = 10;
+        this.lastFrameTime = 0;
+        this.cellColors = [];
+        this.theme = 'cyber';
         
         this.init();
     }
@@ -20,7 +24,18 @@ class LifeGame {
     
     init() {
         this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+        this.initCellColors();
         this.draw();
+        this.updateStats();
+    }
+    
+    initCellColors() {
+        for (let row = 0; row < this.rows; row++) {
+            this.cellColors[row] = [];
+            for (let col = 0; col < this.cols; col++) {
+                this.cellColors[row][col] = 0;
+            }
+        }
     }
     
     handleCanvasClick(event) {
@@ -32,7 +47,11 @@ class LifeGame {
         
         if (row >= 0 && row < this.rows && col >= 0 && col < this.cols) {
             this.grid[row][col] = this.grid[row][col] ? 0 : 1;
+            if (this.grid[row][col]) {
+                this.cellColors[row][col] = 255;
+            }
             this.draw();
+            this.updateStats();
         }
     }
     
@@ -62,18 +81,41 @@ class LifeGame {
                 } else {
                     this.nextGrid[row][col] = (neighbors === 3) ? 1 : 0;
                 }
+                
+                if (this.nextGrid[row][col] === 1) {
+                    this.cellColors[row][col] = Math.min(255, this.cellColors[row][col] + 50);
+                } else {
+                    this.cellColors[row][col] = Math.max(0, this.cellColors[row][col] - 10);
+                }
             }
         }
         
         [this.grid, this.nextGrid] = [this.nextGrid, this.grid];
         this.generation++;
         document.getElementById('generation').textContent = this.generation;
+        this.updateStats();
+    }
+    
+    updateStats() {
+        let aliveCount = 0;
+        for (let row = 0; row < this.rows; row++) {
+            for (let col = 0; col < this.cols; col++) {
+                if (this.grid[row][col]) aliveCount++;
+            }
+        }
+        const totalCells = this.rows * this.cols;
+        const density = ((aliveCount / totalCells) * 100).toFixed(1);
+        
+        document.getElementById('aliveCount').textContent = aliveCount;
+        document.getElementById('density').textContent = density + '%';
     }
     
     draw() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         
-        this.ctx.strokeStyle = '#ddd';
+        this.ctx.strokeStyle = 'rgba(0, 255, 136, 0.1)';
+        this.ctx.lineWidth = 0.5;
         for (let row = 0; row <= this.rows; row++) {
             this.ctx.beginPath();
             this.ctx.moveTo(0, row * this.cellSize);
@@ -87,32 +129,64 @@ class LifeGame {
             this.ctx.stroke();
         }
         
-        this.ctx.fillStyle = '#333';
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
-                if (this.grid[row][col]) {
+                if (this.grid[row][col] || this.cellColors[row][col] > 0) {
+                    const intensity = this.cellColors[row][col] / 255;
+                    const size = this.cellSize - 2;
+                    const offset = (this.cellSize - size) / 2;
+                    
+                    if (this.grid[row][col]) {
+                        const gradient = this.ctx.createRadialGradient(
+                            col * this.cellSize + this.cellSize / 2,
+                            row * this.cellSize + this.cellSize / 2,
+                            0,
+                            col * this.cellSize + this.cellSize / 2,
+                            row * this.cellSize + this.cellSize / 2,
+                            this.cellSize / 2
+                        );
+                        gradient.addColorStop(0, `rgba(0, 255, 136, ${0.8 + intensity * 0.2})`);
+                        gradient.addColorStop(1, `rgba(0, 255, 136, ${0.4 + intensity * 0.3})`);
+                        this.ctx.fillStyle = gradient;
+                        
+                        this.ctx.shadowBlur = 10 * intensity;
+                        this.ctx.shadowColor = 'rgba(0, 255, 136, 0.8)';
+                    } else {
+                        this.ctx.fillStyle = `rgba(0, 255, 136, ${intensity * 0.3})`;
+                        this.ctx.shadowBlur = 0;
+                    }
+                    
                     this.ctx.fillRect(
-                        col * this.cellSize + 1,
-                        row * this.cellSize + 1,
-                        this.cellSize - 2,
-                        this.cellSize - 2
+                        col * this.cellSize + offset,
+                        row * this.cellSize + offset,
+                        size,
+                        size
                     );
                 }
             }
         }
+        this.ctx.shadowBlur = 0;
     }
     
-    animate() {
+    animate(currentTime) {
         if (!this.isRunning) return;
         
-        this.update();
-        this.draw();
-        this.animationId = requestAnimationFrame(() => this.animate());
+        const deltaTime = currentTime - this.lastFrameTime;
+        const frameInterval = 1000 / this.fps;
+        
+        if (deltaTime >= frameInterval) {
+            this.update();
+            this.draw();
+            this.lastFrameTime = currentTime - (deltaTime % frameInterval);
+        }
+        
+        this.animationId = requestAnimationFrame((time) => this.animate(time));
     }
     
     start() {
         this.isRunning = true;
-        this.animate();
+        this.lastFrameTime = performance.now();
+        this.animate(performance.now());
     }
     
     stop() {
@@ -125,8 +199,11 @@ class LifeGame {
     clear() {
         this.grid = this.createEmptyGrid();
         this.generation = 0;
+        this.initCellColors();
         document.getElementById('generation').textContent = this.generation;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.draw();
+        this.updateStats();
     }
     
     randomize() {
@@ -134,9 +211,13 @@ class LifeGame {
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
                 this.grid[row][col] = Math.random() > 0.7 ? 1 : 0;
+                if (this.grid[row][col]) {
+                    this.cellColors[row][col] = 255;
+                }
             }
         }
         this.draw();
+        this.updateStats();
     }
     
     loadPattern(pattern) {
@@ -199,6 +280,7 @@ class LifeGame {
         }
         
         this.draw();
+        this.updateStats();
     }
     
     placePattern(pattern, startRow, startCol) {
@@ -208,9 +290,16 @@ class LifeGame {
                 const gridCol = startCol + col;
                 if (gridRow >= 0 && gridRow < this.rows && gridCol >= 0 && gridCol < this.cols) {
                     this.grid[gridRow][gridCol] = pattern[row][col];
+                    if (pattern[row][col]) {
+                        this.cellColors[gridRow][gridCol] = 255;
+                    }
                 }
             }
         }
+    }
+    
+    setSpeed(fps) {
+        this.fps = fps;
     }
 }
 
@@ -250,5 +339,14 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('startBtn').disabled = false;
             document.getElementById('stopBtn').disabled = true;
         });
+    });
+    
+    const speedSlider = document.getElementById('speedSlider');
+    const speedValue = document.getElementById('speedValue');
+    
+    speedSlider.addEventListener('input', (e) => {
+        const fps = parseInt(e.target.value);
+        game.setSpeed(fps);
+        speedValue.textContent = fps + ' FPS';
     });
 });
