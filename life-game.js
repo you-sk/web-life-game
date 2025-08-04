@@ -14,6 +14,7 @@ class LifeGame {
         this.lastFrameTime = 0;
         this.cellColors = [];
         this.theme = 'cyber';
+        this.enableEffects = true;
         
         this.init();
     }
@@ -137,22 +138,31 @@ class LifeGame {
                     const offset = (this.cellSize - size) / 2;
                     
                     if (this.grid[row][col]) {
-                        const gradient = this.ctx.createRadialGradient(
-                            col * this.cellSize + this.cellSize / 2,
-                            row * this.cellSize + this.cellSize / 2,
-                            0,
-                            col * this.cellSize + this.cellSize / 2,
-                            row * this.cellSize + this.cellSize / 2,
-                            this.cellSize / 2
-                        );
-                        gradient.addColorStop(0, `rgba(0, 255, 136, ${0.8 + intensity * 0.2})`);
-                        gradient.addColorStop(1, `rgba(0, 255, 136, ${0.4 + intensity * 0.3})`);
-                        this.ctx.fillStyle = gradient;
-                        
-                        this.ctx.shadowBlur = 10 * intensity;
-                        this.ctx.shadowColor = 'rgba(0, 255, 136, 0.8)';
+                        if (this.enableEffects) {
+                            const gradient = this.ctx.createRadialGradient(
+                                col * this.cellSize + this.cellSize / 2,
+                                row * this.cellSize + this.cellSize / 2,
+                                0,
+                                col * this.cellSize + this.cellSize / 2,
+                                row * this.cellSize + this.cellSize / 2,
+                                this.cellSize / 2
+                            );
+                            gradient.addColorStop(0, `rgba(0, 255, 136, ${0.8 + intensity * 0.2})`);
+                            gradient.addColorStop(1, `rgba(0, 255, 136, ${0.4 + intensity * 0.3})`);
+                            this.ctx.fillStyle = gradient;
+                            
+                            this.ctx.shadowBlur = 10 * intensity;
+                            this.ctx.shadowColor = 'rgba(0, 255, 136, 0.8)';
+                        } else {
+                            this.ctx.fillStyle = '#00ff88';
+                            this.ctx.shadowBlur = 0;
+                        }
                     } else {
-                        this.ctx.fillStyle = `rgba(0, 255, 136, ${intensity * 0.3})`;
+                        if (this.enableEffects) {
+                            this.ctx.fillStyle = `rgba(0, 255, 136, ${intensity * 0.3})`;
+                        } else {
+                            continue;
+                        }
                         this.ctx.shadowBlur = 0;
                     }
                     
@@ -301,6 +311,11 @@ class LifeGame {
     setSpeed(fps) {
         this.fps = fps;
     }
+    
+    setEffects(enabled) {
+        this.enableEffects = enabled;
+        this.draw();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -348,5 +363,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const fps = parseInt(e.target.value);
         game.setSpeed(fps);
         speedValue.textContent = fps + ' FPS';
+    });
+    
+    const effectToggle = document.getElementById('effectToggle');
+    effectToggle.addEventListener('change', (e) => {
+        game.setEffects(e.target.checked);
     });
 });

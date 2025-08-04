@@ -181,38 +181,30 @@
         
         .info {
             display: flex;
-            justify-content: space-around;
-            align-items: center;
+            justify-content: center;
+            align-items: baseline;
             margin: 20px 0;
+            gap: 40px;
             flex-wrap: wrap;
-            gap: 20px;
         }
         
-        .stat-box {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px 25px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.3s ease;
-        }
-        
-        .stat-box:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-2px);
+        .stat-item {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
         }
         
         .stat-label {
-            font-size: 12px;
+            font-size: 14px;
             color: #aaa;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
         
         .stat-value {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
             color: #00ff88;
-            margin-top: 5px;
         }
         
         .patterns {
@@ -254,6 +246,11 @@
         .theme-btn:hover {
             background: rgba(255, 255, 255, 0.2);
         }
+        
+        input[type="checkbox"] {
+            margin-right: 5px;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -270,6 +267,13 @@
             <span id="speedValue" class="speed-label">10 FPS</span>
         </div>
         
+        <div class="speed-control">
+            <label class="speed-label">
+                <input type="checkbox" id="effectToggle" checked>
+                グロー効果
+            </label>
+        </div>
+        
         <div class="controls">
             <button id="startBtn" class="control-btn">開始</button>
             <button id="stopBtn" class="control-btn" disabled>停止</button>
@@ -278,17 +282,17 @@
         </div>
         
         <div class="info">
-            <div class="stat-box">
-                <div class="stat-label">世代</div>
-                <div class="stat-value" id="generation">0</div>
+            <div class="stat-item">
+                <span class="stat-label">世代:</span>
+                <span class="stat-value" id="generation">0</span>
             </div>
-            <div class="stat-box">
-                <div class="stat-label">生存セル</div>
-                <div class="stat-value" id="aliveCount">0</div>
+            <div class="stat-item">
+                <span class="stat-label">生存セル:</span>
+                <span class="stat-value" id="aliveCount">0</span>
             </div>
-            <div class="stat-box">
-                <div class="stat-label">密度</div>
-                <div class="stat-value" id="density">0%</div>
+            <div class="stat-item">
+                <span class="stat-label">密度:</span>
+                <span class="stat-value" id="density">0%</span>
             </div>
         </div>
         
