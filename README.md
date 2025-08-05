@@ -2,6 +2,10 @@
 
 サイバーパンク風のビジュアルで楽しむライフゲームのデモアプリケーションです。
 
+<img width="459" height="470" alt="image" src="https://github.com/user-attachments/assets/fce5147c-816b-4f3f-bc7d-d214b83e8405" />
+
+https://you-sk.github.io/web-life-game/
+
 ## 概要
 
 ライフゲームは、1970年にジョン・ホートン・コンウェイが考案したセル・オートマトンです。
